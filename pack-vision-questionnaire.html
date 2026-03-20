@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pack-Vision (working Name) — Questionnaire</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3345;
+  --text: #e4e6f0;
+  --text-muted: #8b8fa8;
+  --accent: #6c63ff;
+  --accent-hover: #7f78ff;
+  --danger: #ff4d6a;
+  --success: #34d399;
+  --radius: 12px;
+  --transition: 0.3s ease;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #f7f8fa;
+    --border: #dde0e8;
+    --text: #1a1d27;
+    --text-muted: #6b7089;
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 32px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.header h1 span { color: var(--accent); }
+.header .subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.header .branding {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+/* Mode selection */
+.mode-select {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.mode-select h2 {
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+.mode-cards {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  max-width: 540px;
+}
+.mode-card {
+  flex: 1;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.mode-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108,99,255,0.15);
+}
+.mode-card .icon { font-size: 40px; margin-bottom: 12px; }
+.mode-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.mode-card p { font-size: 13px; color: var(--text-muted); }
+
+/* Progress bar */
+.progress-wrap {
+  margin-bottom: 28px;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* Question card */
+.question-area {
+  flex: 1;
+  position: relative;
+}
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 32px;
+  animation: fadeIn 0.35s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  background: rgba(108,99,255,0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.question-text {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.required-marker { color: var(--danger); font-weight: 700; margin-left: 4px; }
+.why-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+/* Inputs */
+.radio-group {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.radio-option {
+  position: relative;
+}
+.radio-option input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.radio-option label {
+  display: inline-block;
+  padding: 10px 24px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+}
+.radio-option input:checked + label {
+  border-color: var(--accent);
+  background: rgba(108,99,255,0.1);
+  color: var(--accent);
+}
+.radio-option label:hover {
+  border-color: var(--accent);
+}
+
+textarea, .detail-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--text);
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color var(--transition);
+  line-height: 1.5;
+}
+textarea:focus, .detail-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+textarea { min-height: 120px; }
+.detail-input {
+  margin-top: 8px;
+  min-height: 60px;
+}
+.detail-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+  display: block;
+}
+
+/* Validation error */
+.validation-msg {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 10px;
+  display: none;
+}
+.validation-msg.show { display: block; }
+
+/* Navigation */
+.nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  gap: 12px;
+}
+.btn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-success {
+  background: var(--success);
+  color: #0f1117;
+}
+.btn-success:hover { opacity: 0.9; }
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Summary page */
+.summary-page { animation: fadeIn 0.35s ease; }
+.summary-page h2 {
+  font-size: 24px;
+  margin-bottom: 24px;
+}
+.summary-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin: 28px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.summary-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+}
+.summary-q {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.summary-a {
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+.summary-a.empty {
+  font-style: italic;
+  opacity: 0.5;
+}
+.summary-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+.summary-actions .btn { flex: 1; min-width: 140px; text-align: center; }
+
+/* Back to start link */
+.back-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.back-link:hover { color: var(--text); }
+
+/* Print styles */
+@media print {
+  body { background: #fff; color: #000; }
+  .nav-bar, .summary-actions, .progress-wrap, .back-link, .header .branding { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .summary-item { break-inside: avoid; border-color: #ccc; }
+  .summary-section-title { color: #333; border-color: #ccc; }
+  .summary-a { color: #333; }
+  .header { border-bottom-color: #ccc; }
+  .header h1 span { color: #333; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .mode-cards { flex-direction: column; }
+  .question-card { padding: 24px 20px; }
+  .question-text { font-size: 17px; }
+  .nav-bar { flex-direction: row; }
+  .summary-actions { flex-direction: column; }
+  .summary-actions .btn { min-width: unset; }
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Pack-Vision <span>AI</span></h1>
+    <div class="subtitle">Rock Star Bakers — Pre-Installation Questionnaire</div>
+    <div class="branding">Prepared by Virtually Pro Ltd</div>
+  </div>
+
+  <!-- MODE SELECTION -->
+  <div id="modeSelect" class="mode-select">
+    <h2>Who is completing this questionnaire?</h2>
+    <div class="mode-cards">
+      <div class="mode-card" onclick="startQuestionnaire('directors')">
+        <div class="icon">&#x1F4BC;</div>
+        <h3>Director / Stakeholder</h3>
+        <p>18 questions about business priorities, value, and operations</p>
+      </div>
+      <div class="mode-card" onclick="startQuestionnaire('it-staff')">
+        <div class="icon">&#x1F5A5;</div>
+        <h3>IT Staff</h3>
+        <p>30 questions about network, hardware, and technical setup</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIZARD -->
+  <div id="wizard" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressLabel">Question 1 of 18</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-area" id="questionArea"></div>
+
+    <div class="nav-bar">
+      <button class="btn btn-secondary" id="btnBack" onclick="navigate(-1)">Back</button>
+      <button class="btn btn-primary" id="btnNext" onclick="navigate(1)">Next</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="summaryPage" class="hidden summary-page"></div>
+</div>
+
+<script>
+// ============================================================
+// QUESTION DATA
+// ============================================================
+
+const DIRECTORS_QUESTIONS = [
+  { section: "About the Problem", num: "1", text: "Roughly how many customer complaints or packing disputes do you deal with per week?", type: "text" },
+  { section: "About the Problem", num: "2", text: "What typically happens when a customer says an item was missing or wrong? How do you resolve it today?", type: "text" },
+  { section: "About the Problem", num: "3", text: "Do you currently issue refunds or replacements without being able to verify what was actually packed?", type: "yesno" },
+  { section: "About the Problem", num: "4", text: "If so, roughly how much does that cost the business per month? (Even a ballpark is helpful.)", type: "text" },
+  { section: "What You Want From the System", num: "5", text: "If this system works perfectly, what does that look like for you? What changes in how disputes are handled?", type: "text" },
+  { section: "What You Want From the System", num: "6", text: "How quickly would you expect a manager to find the video of a specific order? (e.g., within a minute, same day?)", type: "text" },
+  { section: "What You Want From the System", num: "7", text: "Would you want to be able to view packing activity from home or outside the bakery, or is in-bakery access enough?", type: "yesno" },
+  { section: "What You Want From the System", num: "8", text: "Are there any other uses you can see for order-linked video? (e.g., training new staff, quality checks, customer-facing evidence?)", type: "text" },
+  { section: "About the Trial", num: "9", text: "We'll start with one packing table as a pilot. After a 2-week trial, what would you need to see to approve rolling it out to all stations?", type: "text" },
+  { section: "About the Trial", num: "10", text: "Who should be involved in the decision to go ahead with the full rollout?", type: "text" },
+  { section: "About the Trial", num: "11", text: "Is there a budget or timeline you're working to for the full rollout?", type: "text" },
+  { section: "Privacy & Staff", num: "12", text: "Are staff aware that cameras may be introduced at packing stations? Are there any concerns you're aware of?", type: "yesno" },
+  { section: "Privacy & Staff", num: "13", text: "Do you have an existing CCTV or camera policy that covers workplace recording?", type: "yesno" },
+  { section: "Privacy & Staff", num: "14", text: "Are there any union or staff consultation requirements we should be aware of?", type: "yesno" },
+  { section: "Ongoing Operations", num: "15", text: "Once the system is running, would you prefer us to manage it remotely (we monitor and fix problems), or hand it over to your team to look after?", type: "text" },
+  { section: "Ongoing Operations", num: "16", text: "If something went wrong with the system, who would you want to be the first point of contact internally?", type: "text" },
+  { section: "Anything Else", num: "17", text: "Is there anything else you'd like the system to do that we haven't covered?", type: "text" },
+  { section: "Anything Else", num: "18", text: "Are there any concerns or reservations you'd like to raise before we begin the pilot?", type: "text" }
+];
+
+const IT_QUESTIONS = [
+  { section: "Network & Connectivity", num: "1.1", text: "Is there a wired network port (Ethernet/LAN) near the packing stations, or would we need to run new cables or bring a switch?", type: "yesno", required: true, why: "The camera and edge device both need a wired connection." },
+  { section: "Network & Connectivity", num: "1.2", text: "What does your network look like? (e.g., one flat network for everything, or do you have separate VLANs for different things?)", type: "text", why: "Helps us decide whether to isolate the camera system on its own network segment." },
+  { section: "Network & Connectivity", num: "1.3", text: "Who manages the network? (in-house, external IT company, ISP-provided router?)", type: "text", why: "So we know who to coordinate with for any network changes." },
+  { section: "Network & Connectivity", num: "1.4", text: "Do you have a managed switch, or is it a basic unmanaged one? (Brand/model if you know it.)", type: "text", why: "Managed switches let us create a separate VLAN for the cameras." },
+  { section: "Network & Connectivity", num: "1.5", text: "Is Wi-Fi available in the packing area?", type: "yesno", why: "Managers may want to access the dashboard from a tablet on Wi-Fi." },
+  { section: "Network & Connectivity", num: "1.6", text: "Does the bakery have a static IP address from your internet provider?", type: "yesno", why: "Only matters if directors want remote access from outside the building." },
+  { section: "Power & Physical Environment", num: "2.1", text: "Is there a power socket within 2 metres of where we'd place the edge device (mini PC) near the packing station?", type: "yesno", why: "The edge device needs mains power." },
+  { section: "Power & Physical Environment", num: "2.2", text: "What's the ceiling height above the packing stations? (Or is there a shelf or beam we could mount a camera on?)", type: "text", why: "Camera needs to be directly above the table, looking down." },
+  { section: "Power & Physical Environment", num: "2.3", text: "Is there flour dust or other particulate in the air near the packing area?", type: "yesno", why: "Affects whether we need a sealed/fanless enclosure for the edge device and how often the camera lens needs cleaning." },
+  { section: "Power & Physical Environment", num: "2.4", text: "Is the lighting at the packing stations fairly consistent, or does it change a lot? (e.g., skylights, windows, fluorescent lights that flicker?)", type: "text", why: "Variable lighting affects QR code detection — we may need to adjust settings or add a small light." },
+  { section: "The QR Code / Delivery Note", num: "3.1", text: "Can you send us a photo of a typical delivery note with the QR code on it? (2-3 examples if possible)", type: "text", required: true, why: "We need to test that our system can read your specific QR codes before we install anything." },
+  { section: "The QR Code / Delivery Note", num: "3.2", text: "What information is in the QR code? (e.g., just an order number like \"ORD-12345\", or a web link, or something else?)", type: "text", required: true, why: "We need to know the format to extract the order reference correctly." },
+  { section: "The QR Code / Delivery Note", num: "3.3", text: "Roughly how big is the QR code on the delivery note? (e.g., 3cm x 3cm?)", type: "text", why: "Helps us choose the right camera lens and mounting height." },
+  { section: "The QR Code / Delivery Note", num: "3.4", text: "Is the delivery note placed flat on the table during packing, or is it stuck to the box at an angle?", type: "text", why: "Affects how the camera sees the QR code." },
+  { section: "The QR Code / Delivery Note", num: "3.5", text: "Who controls the label printer / delivery note format? Could the QR code format change in the future?", type: "text", why: "We want to make sure the system can adapt if labels change." },
+  { section: "Packing Operations", num: "4.1", text: "Roughly how many orders does one packing station process per day?", type: "text", required: true, why: "Determines how much storage we need." },
+  { section: "Packing Operations", num: "4.2", text: "How long does a typical pack take? (from when the delivery note appears to when the box is sealed)", type: "text", why: "Helps us set the right recording length." },
+  { section: "Packing Operations", num: "4.3", text: "When one order has multiple boxes, does each box get its own QR code, or is there one delivery note for the whole order?", type: "text", why: "Affects how we link videos to orders." },
+  { section: "Packing Operations", num: "4.4", text: "How many shifts per day does the packing area operate?", type: "text", why: "Helps estimate daily video volume." },
+  { section: "Packing Operations", num: "4.5", text: "How long should we keep the video recordings before automatically deleting them? (e.g., 14 days, 30 days, 60 days?)", type: "text", required: true, why: "Determines storage size." },
+  { section: "The Edge Device (Mini PC)", num: "5.1", text: "Should the edge device run 24/7, or will someone switch it off at the end of the day?", type: "text", why: "If switched off, there's a 1-2 minute boot time before the system is ready." },
+  { section: "The Edge Device (Mini PC)", num: "5.2", text: "Where would you prefer to place the edge device? (under the table, on a shelf, in a server rack, in an office nearby?)", type: "text", why: "Affects cable routing and dust exposure." },
+  { section: "Existing Systems", num: "6.1", text: "What software do you currently use for orders and scanning at the packing stations? (Brand/name if you know it)", type: "text", why: "We won't touch it — but we need to make sure our system doesn't interfere." },
+  { section: "Existing Systems", num: "6.2", text: "Do you have any existing CCTV cameras in the packing area? What system?", type: "yesno", why: "Good to know what's already in place." },
+  { section: "Existing Systems", num: "6.3", text: "Do you have a NAS (network storage device like a Synology or QNAP) in the bakery already?", type: "yesno", why: "For the full rollout we need central storage — we can use yours or provide one." },
+  { section: "Dashboard Access", num: "7.1", text: "Who will use the dashboard to look up order videos? (shift managers, office staff, customer service?)", type: "text", why: "Helps us design the interface for the right people." },
+  { section: "Dashboard Access", num: "7.2", text: "What devices will they use? (office PC, laptop, tablet on the shop floor, phone?)", type: "text", why: "We'll make sure the dashboard works well on those devices." },
+  { section: "Dashboard Access", num: "7.3", text: "For the pilot, is it OK if anyone on the network can access the dashboard without logging in? Or do you need a password from day one?", type: "yesno", why: "Login adds a small amount of setup time." },
+  { section: "Support & Maintenance", num: "8.1", text: "Does your IT team (or IT provider) have experience with Linux?", type: "yesno", why: "The edge device runs Linux — relevant if you'll be maintaining it yourselves." },
+  { section: "Support & Maintenance", num: "8.2", text: "Has your team worked with Docker containers before?", type: "yesno", why: "The application runs in Docker — not essential but helpful for troubleshooting." },
+  { section: "Support & Maintenance", num: "8.3", text: "Who would be the day-to-day IT contact if something needs fixing? (name and role)", type: "text", why: "So we know who to hand over to." },
+  { section: "Support & Maintenance", num: "8.4", text: "Would you want us to set up alerts? (e.g., email if a camera goes offline or storage is getting full)", type: "yesno", why: "We can configure automated monitoring." },
+  { section: "Installation", num: "9.1", text: "For the full rollout (6 cameras), would your maintenance team or a contractor handle the physical cabling (running Ethernet from camera to switch), or should we include that in our quote?", type: "text", why: "Scope clarity for pricing." },
+  { section: "Installation", num: "9.2", text: "Can installation happen during off-hours, or does it need to work around active packing operations?", type: "text", why: "Scheduling." },
+  { section: "Installation", num: "9.3", text: "Are there suitable mounting points above each packing station? (ceiling, beam, shelf bracket?)", type: "text", why: "Camera mounting." }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentMode = null;
+let currentIndex = 0;
+let questions = [];
+let answers = {}; // keyed by "mode-num"
+
+function storageKey() { return 'packvision-answers-' + currentMode; }
+
+function loadAnswers() {
+  try {
+    const raw = localStorage.getItem(storageKey());
+    if (raw) answers = JSON.parse(raw);
+    else answers = {};
+  } catch(e) { answers = {}; }
+}
+
+function saveAnswers() {
+  try { localStorage.setItem(storageKey(), JSON.stringify(answers)); } catch(e) {}
+}
+
+function answerKey(q) { return currentMode + '-' + q.num; }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function startQuestionnaire(mode) {
+  currentMode = mode;
+  questions = mode === 'directors' ? DIRECTORS_QUESTIONS : IT_QUESTIONS;
+  currentIndex = 0;
+  loadAnswers();
+
+  document.getElementById('modeSelect').classList.add('hidden');
+  document.getElementById('wizard').classList.remove('hidden');
+  renderQuestion();
+}
+
+function goToModeSelect() {
+  document.getElementById('modeSelect').classList.remove('hidden');
+  document.getElementById('wizard').classList.add('hidden');
+  document.getElementById('summaryPage').classList.add('hidden');
+}
+
+function navigate(dir) {
+  // Save current answer
+  saveCurrentAnswer();
+
+  if (dir === 1) {
+    // Validate required
+    const q = questions[currentIndex];
+    if (q.required) {
+      const key = answerKey(q);
+      const ans = answers[key];
+      const hasRadio = q.type === 'yesno';
+      const radioVal = hasRadio ? (ans && ans.radio) : null;
+      const textVal = hasRadio ? (ans && ans.detail) : (ans && ans.text);
+      if (hasRadio && !radioVal) {
+        document.getElementById('validationMsg').classList.add('show');
+        return;
+      }
+      if (!hasRadio && (!textVal || !textVal.trim())) {
+        document.getElementById('validationMsg').classList.add('show');
+        return;
+      }
+    }
+
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showSummary();
+    }
+  } else {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    }
+  }
+}
+
+function saveCurrentAnswer() {
+  const q = questions[currentIndex];
+  const key = answerKey(q);
+
+  if (q.type === 'yesno') {
+    const radios = document.querySelectorAll('input[name="yesno"]');
+    let radioVal = '';
+    radios.forEach(r => { if (r.checked) radioVal = r.value; });
+    const detail = document.getElementById('detailInput') ? document.getElementById('detailInput').value : '';
+    answers[key] = { radio: radioVal, detail: detail };
+  } else {
+    const ta = document.getElementById('mainTextarea');
+    answers[key] = { text: ta ? ta.value : '' };
+  }
+  saveAnswers();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderQuestion() {
+  const q = questions[currentIndex];
+  const key = answerKey(q);
+  const ans = answers[key] || {};
+  const total = questions.length;
+  const pct = Math.round(((currentIndex) / total) * 100);
+
+  // Progress
+  document.getElementById('progressLabel').textContent = `Question ${currentIndex + 1} of ${total}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // Buttons
+  document.getElementById('btnBack').disabled = (currentIndex === 0);
+  document.getElementById('btnNext').textContent = (currentIndex === total - 1) ? 'Finish' : 'Next';
+
+  // Build card
+  let html = '<div class="question-card">';
+  html += `<div class="section-badge">${q.section}</div>`;
+  html += `<div class="question-text">Q${q.num}. ${escHtml(q.text)}`;
+  if (q.required) html += '<span class="required-marker">*</span>';
+  html += '</div>';
+  if (q.why) html += `<div class="why-text">Why we ask: ${escHtml(q.why)}</div>`;
+  else if (q.type === 'text') html += '<div style="margin-bottom:24px"></div>';
+
+  if (q.type === 'yesno') {
+    const rv = ans.radio || '';
+    html += '<div class="radio-group">';
+    ['Yes','No','Not Sure'].forEach(opt => {
+      const val = opt.toLowerCase().replace(' ', '-');
+      html += `<div class="radio-option"><input type="radio" name="yesno" id="r_${val}" value="${val}" ${rv===val?'checked':''}><label for="r_${val}">${opt}</label></div>`;
+    });
+    html += '</div>';
+    html += `<label class="detail-label">Additional details (optional):</label>`;
+    html += `<textarea class="detail-input" id="detailInput" placeholder="Add any extra context here...">${escHtml(ans.detail||'')}</textarea>`;
+  } else {
+    if (!q.why) html = html.replace('<div style="margin-bottom:24px"></div>', '');
+    html += `<textarea id="mainTextarea" placeholder="Type your answer here...">${escHtml(ans.text||'')}</textarea>`;
+  }
+
+  if (q.required) {
+    html += '<div class="validation-msg" id="validationMsg">This question must be answered before continuing.</div>';
+  }
+
+  html += '</div>';
+
+  document.getElementById('questionArea').innerHTML = html;
+
+  // Auto-focus
+  setTimeout(() => {
+    const ta = document.getElementById('mainTextarea') || document.getElementById('detailInput');
+    if (ta && window.innerWidth > 768) ta.focus();
+  }, 100);
+}
+
+// ============================================================
+// SUMMARY
+// ============================================================
+function showSummary() {
+  saveCurrentAnswer();
+
+  document.getElementById('wizard').classList.add('hidden');
+  const sp = document.getElementById('summaryPage');
+  sp.classList.remove('hidden');
+
+  const modeLabel = currentMode === 'directors' ? 'Director / Stakeholder' : 'IT Staff';
+  let html = `<h2>Summary — ${modeLabel}</h2>`;
+  html += `<p style="color:var(--text-muted);margin-bottom:8px;">Review your answers below. Click "Edit" on any answer to go back and change it.</p>`;
+
+  let lastSection = '';
+  questions.forEach((q, idx) => {
+    if (q.section !== lastSection) {
+      lastSection = q.section;
+      html += `<div class="summary-section-title">${escHtml(q.section)}</div>`;
+    }
+    const key = answerKey(q);
+    const ans = answers[key] || {};
+    let display = '';
+    if (q.type === 'yesno') {
+      if (ans.radio) display = ans.radio.charAt(0).toUpperCase() + ans.radio.slice(1).replace('-', ' ');
+      if (ans.detail) display += (display ? ' — ' : '') + ans.detail;
+    } else {
+      display = ans.text || '';
+    }
+
+    html += `<div class="summary-item">`;
+    html += `<div class="summary-q">Q${q.num}. ${escHtml(q.text)}${q.required ? ' <span style="color:var(--danger)">*</span>' : ''} <a href="#" onclick="editQuestion(${idx});return false;" style="font-size:12px;color:var(--accent);margin-left:8px;">Edit</a></div>`;
+    html += `<div class="summary-a${display?'':' empty'}">${display ? escHtml(display) : '(not answered)'}</div>`;
+    html += '</div>';
+  });
+
+  html += '<div class="summary-actions">';
+  html += '<button class="btn btn-success" onclick="downloadJSON()">Save as File</button>';
+  html += '<button class="btn btn-primary" onclick="emailAnswers()">Email Answers</button>';
+  html += '<button class="btn btn-secondary" onclick="window.print()">Print</button>';
+  html += '</div>';
+  html += '<span class="back-link" onclick="goToModeSelect()">Start over / switch questionnaire</span>';
+
+  sp.innerHTML = html;
+}
+
+function editQuestion(idx) {
+  document.getElementById('summaryPage').classList.add('hidden');
+  document.getElementById('wizard').classList.remove('hidden');
+  currentIndex = idx;
+  renderQuestion();
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function buildExportData() {
+  const modeLabel = currentMode === 'directors' ? 'Director / Stakeholder' : 'IT Staff';
+  const now = new Date();
+  const dateStr = now.toISOString().split('T')[0];
+  const data = {
+    questionnaire: 'Pack-Vision AI',
+    customer: 'Rock Star Bakers',
+    preparedBy: 'Virtually Pro Ltd',
+    mode: modeLabel,
+    completedDate: dateStr,
+    answers: []
+  };
+
+  questions.forEach(q => {
+    const key = answerKey(q);
+    const ans = answers[key] || {};
+    let value = '';
+    if (q.type === 'yesno') {
+      if (ans.radio) value = ans.radio.charAt(0).toUpperCase() + ans.radio.slice(1).replace('-', ' ');
+      if (ans.detail) value += (value ? ' — ' : '') + ans.detail;
+    } else {
+      value = ans.text || '';
+    }
+    data.answers.push({
+      number: q.num,
+      section: q.section,
+      question: q.text,
+      required: !!q.required,
+      answer: value
+    });
+  });
+
+  return { data, dateStr };
+}
+
+function downloadJSON() {
+  const { data, dateStr } = buildExportData();
+  const modeSlug = currentMode === 'directors' ? 'directors' : 'it-staff';
+  const filename = `pack-vision-answers-${modeSlug}-${dateStr}.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function emailAnswers() {
+  const { data } = buildExportData();
+  let body = `Pack-Vision AI Questionnaire — ${data.mode}\n`;
+  body += `Customer: ${data.customer}\n`;
+  body += `Date: ${data.completedDate}\n`;
+  body += `${'='.repeat(50)}\n\n`;
+
+  let lastSection = '';
+  data.answers.forEach(a => {
+    if (a.section !== lastSection) {
+      lastSection = a.section;
+      body += `\n--- ${a.section} ---\n\n`;
+    }
+    body += `Q${a.number}. ${a.question}\n`;
+    body += `Answer: ${a.answer || '(not answered)'}\n\n`;
+  });
+
+  const subject = encodeURIComponent(`Pack-Vision AI — ${data.mode} Questionnaire Answers`);
+  const mailto = `mailto:office@rockstarbakers.co.uk?cc=kris@virtuallypro.co.uk&subject=${subject}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('wizard').classList.contains('hidden')) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    navigate(1);
+  }
+});
+</script>
+</body>
+</html>
